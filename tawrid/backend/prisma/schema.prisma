@@ -1,0 +1,28 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMINISTRATEUR
+  FOURNISSEUR
+  GROSSISTE
+  DISTRIBUTEUR
+  RESTAURANT
+  RESTAURANT_UNIVERSITAIRE
+  SUPERMARCHE
+  RESIDENCE_UNIVERSITAIRE
+}
+
+enum OrderStatus {
+  EN_ATTENTE
+  CONFIRMEE
+  EN_PREPARATION
+  EXPEDIEE
+  LIVREE
+  ANNULEE
+}
