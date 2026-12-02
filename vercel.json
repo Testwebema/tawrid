@@ -1,0 +1,28 @@
+
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "tawrid": {
+      "root": "tawrid",
+      "framework": "vite"
+    },
+    "backend": {
+      "root": "tawrid/backend",
+      "framework": "express"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "tawrid"
+      }
+    }
+  ]
+}
