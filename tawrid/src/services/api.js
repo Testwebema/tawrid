@@ -1,4 +1,5 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api/v1";
+const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim();
+const API_BASE_URL = configuredApiBaseUrl || (import.meta.env.DEV ? "/api/v1" : null);
 
 let accessToken = null;
 
@@ -16,6 +17,14 @@ export function setAccessToken(token) {
 }
 
 export async function apiRequest(path, { body, ...options } = {}) {
+  if (!API_BASE_URL) {
+    throw new ApiError(
+      "Le serveur TAWRID n’est pas encore configuré. Le catalogue, la connexion et les demandes seront disponibles après le déploiement de l’API.",
+      0,
+      "API_NOT_CONFIGURED",
+    );
+  }
+
   const headers = new Headers(options.headers);
 
   if (body !== undefined) {
@@ -60,5 +69,5 @@ export async function apiRequest(path, { body, ...options } = {}) {
 }
 
 export function getApiBaseUrl() {
-  return API_BASE_URL;
+  return API_BASE_URL || "non configurée";
 }

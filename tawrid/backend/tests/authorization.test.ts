@@ -35,7 +35,10 @@ describe("access tokens and role authorization", () => {
 
   it("rejects a token with an invalid signature", async () => {
     const token = await createAccessToken({ userId: testUserId, role: Role.RESTAURANT });
-    const tamperedToken = `${token.slice(0, -1)}x`;
+    const [header, payload, signature] = token.split(".");
+    const signatureBytes = Buffer.from(signature, "base64url");
+    signatureBytes[0] ^= 0xff;
+    const tamperedToken = `${header}.${payload}.${signatureBytes.toString("base64url")}`;
 
     await expect(verifyAccessToken(tamperedToken)).rejects.toMatchObject({
       statusCode: 401,
