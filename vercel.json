@@ -1,8 +1,25 @@
-
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
-  "installCommand": "npm install --prefix tawrid",
-  "buildCommand": "npm run build --prefix tawrid",
-  "outputDirectory": "tawrid/dist"
+  "services": {
+    "tawrid": {
+      "root": "tawrid",
+      "framework": "vite"
+    },
+    "backend": {
+      "root": "tawrid/backend",
+      "framework": "express",
+      "entrypoint": "dist/server.js",
+      "buildCommand": "npm run build"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": { "service": "backend" }
+    },
+    {
+      "source": "/(.*)",
+      "destination": { "service": "tawrid" }
+    }
+  ]
 }

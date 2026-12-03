@@ -11,6 +11,20 @@ describe("health endpoints", () => {
     expect(response.body).toEqual({ data: { status: "ok" } });
   });
 
+  it("allows same-origin requests routed through Vercel", async () => {
+    const app = createApp(vi.fn());
+    const response = await request(app)
+      .get("/api/v1/health")
+      .set("Origin", "https://tawrid.vercel.app")
+      .set("Host", "tawrid.vercel.app")
+      .set("X-Forwarded-Proto", "https");
+
+    expect(response.status).toBe(200);
+    expect(response.headers["access-control-allow-origin"]).toBe(
+      "https://tawrid.vercel.app",
+    );
+  });
+
   it("reports readiness when the database check succeeds", async () => {
     const app = createApp(vi.fn().mockResolvedValue(undefined));
     const response = await request(app).get("/api/v1/ready");

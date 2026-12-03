@@ -18,15 +18,30 @@ export function createApp(databaseCheck: DatabaseCheck = checkDatabaseConnection
   app.disable("x-powered-by");
   app.use(helmet());
   app.use(
-    cors({
-      origin: (origin, callback) => {
-        if (!origin || corsOrigins.includes(origin)) {
-          callback(null, true);
-          return;
-        }
+    cors((request, callback) => {
+      const origin = request.headers.origin;
+      const host = request.headers.host;
+      const forwardedProtocol = request.headers["x-forwarded-proto"];
+      const protocol =
+        typeof forwardedProtocol === "string"
+          ? forwardedProtocol.split(",")[0]?.trim()
+          : undefined;
+      const parsedOrigin =
+        typeof origin === "string" && URL.canParse(origin)
+          ? new URL(origin)
+          : null;
+      const isSameOrigin =
+        parsedOrigin !== null &&
+        Boolean(host && protocol) &&
+        parsedOrigin.protocol === `${protocol}:` &&
+        parsedOrigin.host.toLowerCase() === host?.toLowerCase();
 
-        callback(new ApiError(403, "ORIGIN_NOT_ALLOWED", "Origine non autorisée."));
-      },
+      if (!origin || corsOrigins.includes(origin) || isSameOrigin) {
+        callback(null, { origin: true });
+        return;
+      }
+
+      callback(new ApiError(403, "ORIGIN_NOT_ALLOWED", "Origine non autorisée."));
     }),
   );
   app.use(
